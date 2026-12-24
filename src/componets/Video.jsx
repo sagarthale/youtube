@@ -6,6 +6,7 @@ import publicInstance from "../utils/publicInstance";
 import userInstance from "../utils/userInstance";
 import Subcribe from "../Pages/Subcribe";
 import RecomdedVideo from "../componets/RecomdedVideo";
+import { addToHistory } from "../utils/historyStorage";
 
 const Video = () => {
 
@@ -39,6 +40,12 @@ const Video = () => {
     fetchVideo();
 
   }, [Id]);
+  
+  useEffect(() => {
+  if (video) {
+    addToHistory(video);
+  }
+}, [video]);
 
   useEffect(() => {
     const fetchComments = async () => {

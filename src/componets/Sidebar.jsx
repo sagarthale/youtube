@@ -39,13 +39,16 @@ const navigate=useNavigate()
 
       <div className="sidebar-section">
         <p className="sidebar-heading">You</p>
-        <div className="sidebar-item">
-          <MdVideoLibrary className="sidebar-icon" />
-          <span className="sidebar-label">Library</span>
-        </div>
+        
+<div className="sidebar-item" onClick={() => navigate("/history")}>
+  <MdHistory className="sidebar-icon" />
+  <span className="sidebar-label">History</span>
+</div>
+
         <div className="sidebar-item">
           <MdHistory className="sidebar-icon" />
-          <span className="sidebar-label">History</span>
+          <span className="sidebar-label"  onClick={() => navigate("/history")}>History</span>
+          
         </div>
         <div className="sidebar-item" onClick={()=>navigate("/WatchLater")}>
           <MdWatchLater className="sidebar-icon" />

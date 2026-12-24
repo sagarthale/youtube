@@ -5,7 +5,7 @@ import Home from "./componets/Home";
 import Video from "./componets/Video";
 import Search from "./Pages/Search";   
 import LikeVideo from "./Pages/LikeVideo";
-import WatchLater from "./Pages/WatchLater";
+import History from "./Pages/history";
 import "./App.css";
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
@@ -25,14 +25,14 @@ import { setToken } from "./tokenSlice";
   useEffect(() => {
 
     const client = window.google.accounts.oauth2.initTokenClient({
-      client_id: "1025234682620-119a0tr2o4ja43m86cv0ur6hgpsn11js.apps.googleusercontent.com",
+      client_id: "1025234682620-9q7f7jg88eu4hvb7m6po7h0s61rk9orp.apps.googleusercontent.com",
       scope: "https://www.googleapis.com/auth/youtube.force-ssl",
 
       callback: (response) => {
         console.log("Google response:", {
           error: response.error,
         });
-
+  
         if (response.access_token) {
 dispatch(setToken(response.access_token));
         }
@@ -54,17 +54,17 @@ isLoggedIn={accessToken}
 
         <div style={{ padding: "20px", flex: 1 }}>
           <Routes>
-            <Route path="/" element={<Home />} />
+  <Route path="/" element={<Home />} />
 
-            <Route
-  path="/video/:Id"
-  element={<Video/>}
-/>
-           
-            <Route path="/search" element={<Search />} />
-            <Route path="LikeVideo" element={<LikeVideo />} />
-            <Route path="WatchLater" element={<WatchLater />} />
-          </Routes>
+  <Route path="/video/:Id" element={<Video />} />
+
+  <Route path="/history" element={<History />} />
+
+  <Route path="/search" element={<Search />} />
+
+  <Route path="/LikeVideo" element={<LikeVideo />} />
+
+</Routes>
         </div>
       </div>
     </div>
