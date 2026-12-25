@@ -36,7 +36,7 @@ const History = () => {
       {history.length === 0 ? (
         <div className="empty-history">
           <h3>No videos in history</h3>
-          <p>Videos you watch will appear here.</p>
+          
         </div>
       ) : (
         <div className="history-list">

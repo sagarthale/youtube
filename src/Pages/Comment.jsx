@@ -10,13 +10,18 @@ const Comment = ({ comments, videoId }) => {
   const [commentList, setCommentList] = useState(comments);
   const [myChannelId, setMyChannelId] = useState("");
   const [editId, setEditId] = useState(null);
+  const [replyText, setReplyText] = useState("");
+  const [activeReplyId, setActiveReplyId] = useState(null);
 
   useEffect(() => {
     setCommentList(comments);
   }, [comments]);
 
   useEffect(() => {
-    if (!accessToken) return;
+    if (!accessToken) {
+      setMyChannelId("");
+      return;
+    }
 
     const getMyChannel = async () => {
       try {
@@ -27,7 +32,7 @@ const Comment = ({ comments, videoId }) => {
           },
         });
 
-        setMyChannelId(response.data.items[0].id);
+        setMyChannelId(response.data.items[0]?.id || "");
       } catch (error) {
         console.log(error.response?.data || error.message);
       }
@@ -53,8 +58,6 @@ const Comment = ({ comments, videoId }) => {
             params: { part: "snippet" },
           }
         );
-
-        console.log(response);
 
         setCommentList((prev) =>
           prev.map((item) =>
@@ -121,23 +124,16 @@ const Comment = ({ comments, videoId }) => {
     }
   };
 
-  const likeCommentHandler = async (commentId) => {
-    const selectedComment = commentList.find(
-      (item) => item.snippet.topLevelComment.id === commentId
-    );
-
-    const currentRating =
-      selectedComment.snippet.topLevelComment.snippet.viewerRating;
-
-    const newRating = currentRating === "like" ? "dislike" : "like";
+  const addReplyHandler = async (commentId) => {
+    if (!replyText.trim() || !accessToken) return;
 
     try {
-      const response = await userInstance.put(
+      const response = await userInstance.post(
         "/comments",
         {
-          id: commentId,
           snippet: {
-            viewerRating: newRating,
+            parentId: commentId,
+            textOriginal: replyText,
           },
         },
         {
@@ -150,14 +146,19 @@ const Comment = ({ comments, videoId }) => {
           item.snippet.topLevelComment.id === commentId
             ? {
                 ...item,
-                snippet: {
-                  ...item.snippet,
-                  topLevelComment: response.data,
+                replies: {
+                  comments: [
+                    ...(item.replies?.comments || []),
+                    response.data,
+                  ],
                 },
               }
             : item
         )
       );
+
+      setReplyText("");
+      setActiveReplyId(null);
     } catch (error) {
       console.log(error.response?.data || error.message);
     }
@@ -185,14 +186,24 @@ const Comment = ({ comments, videoId }) => {
 
             <p>{comment.snippet.textDisplay}</p>
 
+            {item.replies?.comments?.map((reply) => (
+              <div className="reply" key={reply.id}>
+                <h4>{reply.snippet.authorDisplayName}</h4>
+                <p>{reply.snippet.textDisplay}</p>
+              </div>
+            ))}
+
             <div className="comment-actions">
               <button
                 className="comment-btn"
-                disabled={!accessToken || !comment.snippet.canRate}
-                onClick={() => likeCommentHandler(comment.id)}
+                onClick={() => {
+                  setActiveReplyId(
+                    activeReplyId === comment.id ? null : comment.id
+                  );
+                  setReplyText("");
+                }}
               >
-                {comment.snippet.viewerRating === "like" ? "❤️" : "🤍"}
-                {comment.snippet.likeCount || 0}
+                Reply
               </button>
 
               {myChannelId === comment.snippet.authorChannelId?.value && (
@@ -213,6 +224,24 @@ const Comment = ({ comments, videoId }) => {
                 </>
               )}
             </div>
+
+            {activeReplyId === comment.id && (
+              <div className="reply-input">
+                <input
+                  type="text"
+                  placeholder="Write a reply..."
+                  value={replyText}
+                  onChange={(e) => setReplyText(e.target.value)}
+                />
+
+                <button
+                  disabled={!accessToken || !replyText.trim()}
+                  onClick={() => addReplyHandler(comment.id)}
+                >
+                  Post Reply
+                </button>
+              </div>
+            )}
           </div>
         );
       })}
@@ -221,3 +250,4 @@ const Comment = ({ comments, videoId }) => {
 };
 
 export default Comment;
+

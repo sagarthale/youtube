@@ -40,7 +40,7 @@ const Video = () => {
     fetchVideo();
 
   }, [Id]);
-  
+
   useEffect(() => {
   if (video) {
     addToHistory(video);
@@ -48,33 +48,68 @@ const Video = () => {
 }, [video]);
 
   useEffect(() => {
-    const fetchComments = async () => {
-      try {
-        const response = await userInstance.get(
-          "/commentThreads",
-          {
-            params: {
-              part: "snippet",
-              videoId: Id,
-              maxResults: 20,
-              textFormat: "plainText",
-            },
+  const fetchComments = async () => {
+    try {
+      const response = await userInstance.get("/commentThreads", {
+        params: {
+          part: "snippet,replies",
+          videoId: Id,
+          maxResults: 20,
+          textFormat: "plainText",
+        },
+      });
+
+      const threads = response.data.items || [];
+
+      console.log(
+  "COMMENT DETAILS:",
+  threads.map((item) => ({
+    id: item.snippet.topLevelComment.id,
+    text: item.snippet.topLevelComment.snippet.textDisplay,
+    totalReplyCount: item.snippet.totalReplyCount,
+    replies: item.replies,
+  }))
+);
+
+      const updatedComments = await Promise.all(
+        threads.map(async (item) => {
+          const commentId = item.snippet.topLevelComment.id;
+
+          if (item.snippet.totalReplyCount === 0) {
+            return item;
           }
-        );
 
-        console.log("Comments API Response:", response.data);
+          try {
+            const replyResponse = await userInstance.get("/comments", {
+              params: {
+                part: "snippet",
+                parentId: commentId,
+                maxResults: 100,
+                textFormat: "plainText",
+              },
+            });
 
-        setComments(response.data.items || []);
-      } catch (error) {
-        console.log(
-          "Comments error:",
-          error.response?.data || error.message
-        );
-      }
-    };
+            return {
+              ...item,
+              replies: {
+                comments: replyResponse.data.items || [],
+              },
+            };
+          } catch (error) {
+            console.log(error.response?.data || error.message);
+            return item;
+          }
+        })
+      );
 
-    fetchComments();
-  }, [Id]);
+      setComments(updatedComments);
+    } catch (error) {
+      console.log(error.response?.data || error.message);
+    }
+  };
+
+  fetchComments();
+}, [Id]);
 
   if (!video) return <p>Loading...</p>;
 
