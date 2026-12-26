@@ -22,7 +22,7 @@ const [search, setSearch] = useState("");
         <FiMenu className="icon menu-icon" />
         <div className="logo">
           <FaYoutube className="youtube-icon" onClick={() => navigate("/")} />
-          <span>YouTube</span>
+          <span>uouTube</span>
         </div>
       </div>
 
